@@ -1,4 +1,4 @@
-﻿# Smart Resume Screener
+# Smart Resume Screener
 
 An intelligent AI-powered resume screening system that parses PDF resumes, extracts structured data, and scores candidates against job descriptions using Large Language Models (LLMs).
 
@@ -73,7 +73,7 @@ cp .env.example .env
 # Inside the backend folder
 uvicorn main:app --reload
 ```
-*The API will start at `http://127.0.0.1:8000`. You can view the automatic API docs at `http://127.0.0.1:8000/docs`.*
+*The API will start at `http://127.0.0.1:8000`. You can view the automatic API docs at `http://127.0.0.1:8000/docs` and check service health at `http://127.0.0.1:8000/health`.*
 
 ### 3. Run the Frontend
 Because the frontend is built with vanilla HTML/JS, it requires **no build step**.
