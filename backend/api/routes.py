@@ -7,6 +7,7 @@ from utils.pdf_parser import extract_text_from_pdf
 from services.llm_service import extract_candidate_info, score_candidate
 
 router = APIRouter()
+MAX_RESUME_BYTES = 10 * 1024 * 1024
 
 @router.post("/jobs/", response_model=pydantic_models.JobCreate)
 def create_job(job: pydantic_models.JobCreate, db: Session = Depends(get_db)):
@@ -30,7 +31,14 @@ async def upload_resume(
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
-    file_bytes = await file.read()
+    try:
+        file_bytes = await file.read(MAX_RESUME_BYTES + 1)
+    finally:
+        await file.close()
+    if len(file_bytes) > MAX_RESUME_BYTES:
+        raise HTTPException(status_code=413, detail="Resume exceeds the 10 MB limit")
+    if not file_bytes.startswith(b"%PDF-"):
+        raise HTTPException(status_code=400, detail="Upload a valid PDF resume")
     raw_text = extract_text_from_pdf(file_bytes)
     
     if not raw_text.strip():
@@ -45,11 +53,10 @@ async def upload_resume(
         education=structured_data.get("education", []),
         raw_text=raw_text
     )
-    db.add(db_candidate)
-    db.commit()
-    db.refresh(db_candidate)
-
     match_result = score_candidate(structured_data, job.description)
+
+    db.add(db_candidate)
+    db.flush()
     
     db_match = schema.Match(
         candidate_id=db_candidate.id,
