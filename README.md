@@ -92,3 +92,4 @@ Simply open `frontend/index.html` in your web browser.
 - Documented the existing 10 MB PDF upload limit, PDF signature validation and atomic candidate/match persistence.
 - Job creation trims whitespace and rejects blank titles/descriptions, titles over 200 characters and descriptions over 20,000 characters (HTTP 422).
 - Resume uploads use a synchronous FastAPI handler so blocking PDF parsing, database operations and LLM calls run in the worker thread pool.
+- Live LLM scoring validates finite numeric scores in the 1–10 range and nonblank justifications; invalid responses use the existing error fallback.

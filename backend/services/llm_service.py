@@ -1,5 +1,6 @@
 import os
 import json
+import math
 from openai import OpenAI
 
 api_key = os.environ.get("OPENAI_API_KEY", "mock-key")
@@ -58,7 +59,14 @@ def score_candidate(resume_info: dict, job_description: str) -> dict:
             response_format={ "type": "json_object" },
             messages=[{"role": "system", "content": prompt}]
         )
-        return json.loads(response.choices[0].message.content)
+        result = json.loads(response.choices[0].message.content)
+        score = result.get("score")
+        justification = result.get("justification")
+        if (isinstance(score, bool) or not isinstance(score, (int, float))
+                or not math.isfinite(score) or not 1 <= score <= 10
+                or not isinstance(justification, str) or not justification.strip()):
+            raise ValueError("Invalid scoring response")
+        return {"score": float(score), "justification": justification.strip()}
     except Exception as e:
         print(f"Error calling LLM for scoring: {e}")
         return {"score": 0, "justification": "Error calculating score"}
