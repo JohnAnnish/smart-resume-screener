@@ -22,7 +22,7 @@ def get_jobs(db: Session = Depends(get_db)):
     return db.query(schema.Job).all()
 
 @router.post("/upload-resume/")
-async def upload_resume(
+def upload_resume(
     job_id: int = Form(...),
     file: UploadFile = File(...),
     db: Session = Depends(get_db)
@@ -32,9 +32,9 @@ async def upload_resume(
         raise HTTPException(status_code=404, detail="Job not found")
 
     try:
-        file_bytes = await file.read(MAX_RESUME_BYTES + 1)
+        file_bytes = file.file.read(MAX_RESUME_BYTES + 1)
     finally:
-        await file.close()
+        file.file.close()
     if len(file_bytes) > MAX_RESUME_BYTES:
         raise HTTPException(status_code=413, detail="Resume exceeds the 10 MB limit")
     if not file_bytes.startswith(b"%PDF-"):
