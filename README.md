@@ -85,3 +85,9 @@ Simply open `frontend/index.html` in your web browser.
 - **No sensitive files**: `.gitignore` ensures `.env` and `__pycache__` are never committed.
 - **Minimal Dependencies**: Only standard Python ML/API libraries used.
 - **Main Branch**: Ready to be pushed directly to `main`.
+
+## Changelog
+
+### 2026-12-09
+- Documented the existing 10 MB PDF upload limit, PDF signature validation and atomic candidate/match persistence.
+- Job creation trims whitespace and rejects blank titles/descriptions, titles over 200 characters and descriptions over 20,000 characters (HTTP 422).
