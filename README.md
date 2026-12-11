@@ -94,3 +94,6 @@ Simply open `frontend/index.html` in your web browser.
 - Resume uploads use a synchronous FastAPI handler so blocking PDF parsing, database operations and LLM calls run in the worker thread pool.
 - Live LLM scoring validates finite numeric scores in the 1–10 range and nonblank justifications; invalid responses use the existing error fallback.
 - PDF extraction joins page text efficiently and logs a generic parsing warning instead of potentially sensitive exception details.
+
+### 2026-12-11
+- Fixed invalid dashboard JavaScript and render resume filenames, justifications and extracted skills as plain text rather than HTML, preventing markup injection.

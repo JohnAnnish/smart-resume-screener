@@ -109,26 +109,34 @@ async function loadMatches(jobId) {
             
             const scoreColor = match.score >= 7 ? "text-green-600" : (match.score >= 4 ? "text-yellow-600" : "text-red-600");
             
-            const skillsHtml = match.skills && match.skills.length > 0 
-                ? match.skills.map(s => '<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">' + s + '</span>').join('') 
-                : '<span class="text-xs text-gray-500">None extracted</span>';
+            const header = document.createElement("div");
+            header.className = "flex justify-between items-start mb-2";
+            const name = document.createElement("h3");
+            name.className = "font-bold text-lg";
+            name.textContent = match.filename || "Unnamed resume";
+            const score = document.createElement("span");
+            score.className = "font-bold text-xl " + scoreColor;
+            score.textContent = match.score + "/10";
+            header.append(name, score);
 
-            card.innerHTML = 
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-lg"> + match.filename + </h3>
-                    <span class="font-bold text-xl  + scoreColor + "> + match.score + /10</span>
-                </div>
-                <div class="mb-2">
-                    <span class="text-xs font-semibold uppercase text-gray-500">Justification:</span>
-                    <p class="text-sm mt-1"> + match.justification + </p>
-                </div>
-                <div>
-                    <span class="text-xs font-semibold uppercase text-gray-500">Extracted Skills:</span>
-                    <div class="flex flex-wrap gap-1 mt-1">
-                         + skillsHtml + 
-                    </div>
-                </div>
-            ;
+            const justification = document.createElement("p");
+            justification.className = "text-sm mt-1 mb-2";
+            justification.textContent = "Justification: " + (match.justification || "");
+
+            const label = document.createElement("span");
+            label.className = "text-xs font-semibold uppercase text-gray-500";
+            label.textContent = "Extracted Skills:";
+            const skills = document.createElement("div");
+            skills.className = "flex flex-wrap gap-1 mt-1";
+            const values = Array.isArray(match.skills) ? match.skills : [];
+            for (const value of values) {
+                const chip = document.createElement("span");
+                chip.className = "bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded";
+                chip.textContent = String(value);
+                skills.appendChild(chip);
+            }
+            if (!values.length) skills.textContent = "None extracted";
+            card.append(header, justification, label, skills);
             resultsArea.appendChild(card);
         });
     } catch (e) {
