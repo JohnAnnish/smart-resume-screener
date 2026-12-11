@@ -92,10 +92,11 @@ Simply open `frontend/index.html` in your web browser.
 - Documented the existing 10 MB PDF upload limit, PDF signature validation and atomic candidate/match persistence.
 - Job creation trims whitespace and rejects blank titles/descriptions, titles over 200 characters and descriptions over 20,000 characters (HTTP 422).
 - Resume uploads use a synchronous FastAPI handler so blocking PDF parsing, database operations and LLM calls run in the worker thread pool.
-- Live LLM scoring validates finite numeric scores in the 1–10 range and nonblank justifications; invalid responses use the existing error fallback.
+- Live LLM scoring validates finite numeric scores in the 1–10 range and nonblank justifications; invalid responses originally used an error fallback, replaced by explicit failure handling below.
 - PDF extraction joins page text efficiently and logs a generic parsing warning instead of potentially sensitive exception details.
 
 ### 2026-12-11
 - Fixed invalid dashboard JavaScript and render resume filenames, justifications and extracted skills as plain text rather than HTML, preventing markup injection.
 - Job creation and listing now return typed job objects with IDs. The match list has a typed response including extracted skills, and ties are ordered by match ID.
 - Load backend `.env` before initializing the OpenAI client. Missing or placeholder keys still enable demo mode; a configured client that cannot initialize now fails explicitly instead of generating fictional results. The API maps that failure to HTTP 503.
+- Reject malformed LLM extraction output and return HTTP 503 for failed extraction/scoring instead of storing an empty candidate or artificial zero score. Existing demo mode remains available for missing/placeholder keys.

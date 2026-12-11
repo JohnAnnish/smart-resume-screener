@@ -44,10 +44,17 @@ def extract_candidate_info(text: str) -> dict:
             response_format={ "type": "json_object" },
             messages=[{"role": "system", "content": prompt}]
         )
-        return json.loads(response.choices[0].message.content)
+        result = json.loads(response.choices[0].message.content)
+        if (not isinstance(result, dict)
+                or not isinstance(result.get("skills"), list)
+                or not all(isinstance(skill, str) for skill in result["skills"])
+                or not all(isinstance(result.get(key), list)
+                           and all(isinstance(item, dict) for item in result[key])
+                           for key in ("experience", "education"))):
+            raise ValueError("Invalid extraction response")
+        return result
     except Exception as e:
-        print(f"Error calling LLM: {e}")
-        return {"skills": [], "experience": [], "education": []}
+        raise LLMUnavailableError("Candidate extraction failed") from e
 
 def score_candidate(resume_info: dict, job_description: str) -> dict:
     if is_mocked():
@@ -81,5 +88,4 @@ def score_candidate(resume_info: dict, job_description: str) -> dict:
             raise ValueError("Invalid scoring response")
         return {"score": float(score), "justification": justification.strip()}
     except Exception as e:
-        print(f"Error calling LLM for scoring: {e}")
-        return {"score": 0, "justification": "Error calculating score"}
+        raise LLMUnavailableError("Candidate scoring failed") from e
