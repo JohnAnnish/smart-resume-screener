@@ -2,6 +2,13 @@ import os
 import json
 import math
 from openai import OpenAI
+from dotenv import load_dotenv
+from pathlib import Path
+
+load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+
+class LLMUnavailableError(RuntimeError):
+    pass
 
 api_key = os.environ.get("OPENAI_API_KEY", "mock-key")
 try:
@@ -11,7 +18,7 @@ except Exception:
 
 def is_mocked():
     key = os.environ.get("OPENAI_API_KEY")
-    return not key or key == "your_openai_api_key_here" or key == "mock-key" or not client
+    return not key or key == "your_openai_api_key_here" or key == "mock-key"
 
 def extract_candidate_info(text: str) -> dict:
     if is_mocked():
@@ -21,6 +28,9 @@ def extract_candidate_info(text: str) -> dict:
             "education": [{"degree": "B.S. Computer Science", "institution": "State University"}]
         }
         
+    if client is None:
+        raise LLMUnavailableError('Configured LLM client is unavailable')
+
     prompt = f'''
     You are an expert HR assistant. Extract the following information from the provided resume text.
     Return ONLY valid JSON with the keys: 'skills' (array of strings), 'experience' (array of objects with title, company, duration), and 'education' (array of objects).
@@ -43,6 +53,9 @@ def score_candidate(resume_info: dict, job_description: str) -> dict:
     if is_mocked():
         return {"score": 8.5, "justification": "Mock justification: The candidate has strong Python skills matching the backend requirements, though they lack specific frontend experience."}
         
+    if client is None:
+        raise LLMUnavailableError('Configured LLM client is unavailable')
+
     prompt = f'''
     Compare the following resume with this job description and rate fit on 1-10 with justification.
     Return ONLY valid JSON with the keys: 'score' (number between 1 and 10), and 'justification' (string, 2-3 sentences).

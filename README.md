@@ -98,3 +98,4 @@ Simply open `frontend/index.html` in your web browser.
 ### 2026-12-11
 - Fixed invalid dashboard JavaScript and render resume filenames, justifications and extracted skills as plain text rather than HTML, preventing markup injection.
 - Job creation and listing now return typed job objects with IDs. The match list has a typed response including extracted skills, and ties are ordered by match ID.
+- Load backend `.env` before initializing the OpenAI client. Missing or placeholder keys still enable demo mode; a configured client that cannot initialize now fails explicitly instead of generating fictional results. The API maps that failure to HTTP 503.

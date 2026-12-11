@@ -4,7 +4,7 @@ from typing import List
 from database import get_db
 from models import schema, pydantic_models
 from utils.pdf_parser import extract_text_from_pdf
-from services.llm_service import extract_candidate_info, score_candidate
+from services.llm_service import extract_candidate_info, score_candidate, LLMUnavailableError
 
 router = APIRouter()
 MAX_RESUME_BYTES = 10 * 1024 * 1024
@@ -44,7 +44,11 @@ def upload_resume(
     if not raw_text.strip():
         raise HTTPException(status_code=400, detail="Could not extract text from PDF")
 
-    structured_data = extract_candidate_info(raw_text)
+    try:
+        structured_data = extract_candidate_info(raw_text)
+        match_result = score_candidate(structured_data, job.description)
+    except LLMUnavailableError as exc:
+        raise HTTPException(status_code=503, detail='LLM service unavailable') from exc
 
     db_candidate = schema.Candidate(
         filename=file.filename,
@@ -53,8 +57,6 @@ def upload_resume(
         education=structured_data.get("education", []),
         raw_text=raw_text
     )
-    match_result = score_candidate(structured_data, job.description)
-
     db.add(db_candidate)
     db.flush()
     
