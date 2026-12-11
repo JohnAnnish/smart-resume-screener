@@ -9,7 +9,7 @@ from services.llm_service import extract_candidate_info, score_candidate
 router = APIRouter()
 MAX_RESUME_BYTES = 10 * 1024 * 1024
 
-@router.post("/jobs/", response_model=pydantic_models.JobCreate)
+@router.post("/jobs/", response_model=pydantic_models.JobResponse)
 def create_job(job: pydantic_models.JobCreate, db: Session = Depends(get_db)):
     db_job = schema.Job(title=job.title, description=job.description)
     db.add(db_job)
@@ -17,7 +17,7 @@ def create_job(job: pydantic_models.JobCreate, db: Session = Depends(get_db)):
     db.refresh(db_job)
     return db_job
 
-@router.get("/jobs/")
+@router.get("/jobs/", response_model=list[pydantic_models.JobResponse])
 def get_jobs(db: Session = Depends(get_db)):
     return db.query(schema.Job).all()
 
@@ -73,11 +73,11 @@ def upload_resume(
         "score": db_match.score
     }
 
-@router.get("/matches/{job_id}")
+@router.get("/matches/{job_id}", response_model=list[pydantic_models.MatchResponse])
 def get_matches(job_id: int, db: Session = Depends(get_db)):
     matches = db.query(schema.Match, schema.Candidate).join(
         schema.Candidate, schema.Match.candidate_id == schema.Candidate.id
-    ).filter(schema.Match.job_id == job_id).order_by(schema.Match.score.desc()).all()
+    ).filter(schema.Match.job_id == job_id).order_by(schema.Match.score.desc(), schema.Match.id.asc()).all()
     
     result = []
     for match, candidate in matches:

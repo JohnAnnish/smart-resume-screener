@@ -11,8 +11,14 @@ class JobCreate(BaseModel):
     def strip_text(cls, value):
         return value.strip() if isinstance(value, str) else value
 
+class JobResponse(JobCreate):
+    id: int
+    model_config = {"from_attributes": True}
+
+
 class MatchResponse(BaseModel):
     candidate_id: int
     filename: str
     score: float
     justification: str
+    skills: list[str] | None = None
