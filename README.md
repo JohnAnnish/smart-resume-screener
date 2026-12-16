@@ -20,7 +20,7 @@ The project strictly follows a clean architecture model separating the API, AI s
 
 ## 🧠 LLM Usage & Prompts
 
-This project utilizes a two-step LLM pipeline for maximum accuracy.
+This project uses a two-step LLM pipeline. Resume and job text are passed as separate untrusted data messages; outputs are advisory and require human review. Only job-relevant qualifications should inform scoring.
 
 ### 1. Extraction Prompt (Structured Data)
 ```text
@@ -103,3 +103,4 @@ Simply open `frontend/index.html` in your web browser.
 
 ### 2026-12-16
 - Prevent stale match requests from overwriting the selected job's dashboard. Retain the selected job on list refresh, display failed API requests, and add an offline Node regression test (`node --test frontend/app.test.cjs`).
+- Separate LLM instructions from resume and job-description data, discourage invented qualifications and irrelevant personal attributes, and clarify that scores require human review. Added mocked prompt-boundary regression tests.
