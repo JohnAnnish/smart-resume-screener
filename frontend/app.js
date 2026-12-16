@@ -7,11 +7,14 @@ const resultsArea = document.getElementById("resultsArea");
 const uploadStatus = document.getElementById("uploadStatus");
 const uploadBtn = document.getElementById("uploadBtn");
 const refreshMatches = document.getElementById("refreshMatches");
+let matchesRequestId = 0;
 
 async function loadJobs() {
     try {
         const response = await fetch(API_BASE + "/jobs/");
+        if (!response.ok) throw new Error("Could not load jobs");
         const jobs = await response.json();
+        const selectedJob = jobSelect.value;
         
         jobSelect.innerHTML = '<option value="" disabled selected>Select a job...</option>';
         jobs.forEach(job => {
@@ -20,6 +23,11 @@ async function loadJobs() {
             option.textContent = job.title;
             jobSelect.appendChild(option);
         });
+        if (jobs.some(job => String(job.id) === selectedJob)) {
+            jobSelect.value = selectedJob;
+        } else {
+            loadMatches("");
+        }
     } catch (e) {
         console.error("Error loading jobs:", e);
         alert("Failed to load jobs. Is the backend running?");
@@ -40,7 +48,10 @@ jobForm.addEventListener("submit", async (e) => {
         if (response.ok) {
             alert("Job created!");
             jobForm.reset();
-            loadJobs();
+            await loadJobs();
+        } else {
+            const error = await response.json().catch(() => ({}));
+            alert(typeof error.detail === "string" ? error.detail : "Could not create job. Check the form and try again.");
         }
     } catch (e) {
         alert("Error creating job: " + e);
@@ -75,7 +86,7 @@ uploadForm.addEventListener("submit", async (e) => {
         if (response.ok) {
             uploadStatus.textContent = "Success! Score: " + result.score + "/10";
             uploadStatus.classList.add("text-green-600");
-            loadMatches(jobId);
+            if (jobSelect.value === jobId) loadMatches(jobId);
         } else {
             uploadStatus.textContent = "Error: " + result.detail;
             uploadStatus.classList.add("text-red-600");
@@ -90,11 +101,18 @@ uploadForm.addEventListener("submit", async (e) => {
 });
 
 async function loadMatches(jobId) {
-    if (!jobId) return;
-    
+    const requestId = ++matchesRequestId;
+    if (!jobId) {
+        resultsArea.textContent = "Select a job to see matches.";
+        return;
+    }
+    resultsArea.textContent = "Loading matches...";
     try {
-        const response = await fetch(API_BASE + "/matches/" + jobId);
+        const response = await fetch(API_BASE + "/matches/" + encodeURIComponent(jobId));
+        if (!response.ok) throw new Error("Could not load matches");
         const matches = await response.json();
+        if (!Array.isArray(matches)) throw new Error("Invalid match response");
+        if (requestId !== matchesRequestId || jobSelect.value !== jobId) return;
         
         resultsArea.innerHTML = "";
         
@@ -140,6 +158,8 @@ async function loadMatches(jobId) {
             resultsArea.appendChild(card);
         });
     } catch (e) {
+        if (requestId !== matchesRequestId || jobSelect.value !== jobId) return;
+        resultsArea.textContent = "Could not load matches. Please try Refresh.";
         console.error("Error loading matches:", e);
     }
 }
