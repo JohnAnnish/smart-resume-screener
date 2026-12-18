@@ -104,3 +104,6 @@ Simply open `frontend/index.html` in your web browser.
 ### 2026-12-16
 - Prevent stale match requests from overwriting the selected job's dashboard. Retain the selected job on list refresh, display failed API requests, and add an offline Node regression test (`node --test frontend/app.test.cjs`).
 - Separate LLM instructions from resume and job-description data, discourage invented qualifications and irrelevant personal attributes, and clarify that scores require human review. Added mocked prompt-boundary regression tests.
+
+### 2026-12-18
+- Keep only the three documented extraction fields, preventing unexpected top-level provider data from propagating; add a mocked regression test.

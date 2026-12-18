@@ -56,7 +56,7 @@ def extract_candidate_info(text: str) -> dict:
                            and all(isinstance(item, dict) for item in result[key])
                            for key in ("experience", "education"))):
             raise ValueError("Invalid extraction response")
-        return result
+        return {key: result[key] for key in ("skills", "experience", "education")}
     except Exception as e:
         raise LLMUnavailableError("Candidate extraction failed") from e
 
