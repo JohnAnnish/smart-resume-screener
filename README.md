@@ -77,8 +77,7 @@ uvicorn main:app --reload
 
 ### 3. Run the Frontend
 Because the frontend is built with vanilla HTML/JS, it requires **no build step**.
-Simply open `frontend/index.html` in your web browser. 
-*(Alternatively, you can run a simple live server: `python -m http.server 8080` inside the frontend directory).*
+Run `python -m http.server 8080` inside the frontend directory, then open `http://127.0.0.1:8080`. Opening the file directly is no longer supported by the default browser origin policy. Configure `CORS_ORIGINS` as a comma-separated backend environment variable for other dashboard origins. CORS is not authentication: run this service privately and restrict network access to resume data.
 
 ## ✅ Assignment Submission Compliance
 - **No extra modules**: The frontend requires no `node_modules` or build artifacts.
@@ -107,3 +106,6 @@ Simply open `frontend/index.html` in your web browser.
 
 ### 2026-12-18
 - Keep only the three documented extraction fields, preventing unexpected top-level provider data from propagating; add a mocked regression test.
+
+### 2026-12-19
+- Restrict browser CORS to explicit dashboard origins and disable cross-origin credentials; serve the local frontend over HTTP instead of file URLs. Added configuration and preflight regression tests.

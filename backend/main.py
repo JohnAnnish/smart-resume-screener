@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from cors_config import allowed_origins
 from api.routes import router
 from database import engine
 from models import schema
@@ -11,10 +12,10 @@ app = FastAPI(title="Smart Resume Screener API", version="1.0.0", description="A
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=allowed_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(router, prefix="/api")
