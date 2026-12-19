@@ -109,3 +109,4 @@ Run `python -m http.server 8080` inside the frontend directory, then open `http:
 
 ### 2026-12-19
 - Restrict browser CORS to explicit dashboard origins and disable cross-origin credentials; serve the local frontend over HTTP instead of file URLs. Added configuration and preflight regression tests.
+- Bound PDF processing to 100 pages and 50,000 extracted characters (including separators), in addition to the existing 10 MB upload cap. Oversized documents return HTTP 413 rather than sending truncated text to the LLM. Added PDF parser regression tests.

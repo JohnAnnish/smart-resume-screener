@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from database import get_db
 from models import schema, pydantic_models
-from utils.pdf_parser import extract_text_from_pdf
+from utils.pdf_parser import extract_text_from_pdf, ResumeLimitError
 from services.llm_service import extract_candidate_info, score_candidate, LLMUnavailableError
 
 router = APIRouter()
@@ -39,7 +39,10 @@ def upload_resume(
         raise HTTPException(status_code=413, detail="Resume exceeds the 10 MB limit")
     if not file_bytes.startswith(b"%PDF-"):
         raise HTTPException(status_code=400, detail="Upload a valid PDF resume")
-    raw_text = extract_text_from_pdf(file_bytes)
+    try:
+        raw_text = extract_text_from_pdf(file_bytes)
+    except ResumeLimitError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
     
     if not raw_text.strip():
         raise HTTPException(status_code=400, detail="Could not extract text from PDF")
