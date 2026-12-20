@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from database import get_db
 from models import schema, pydantic_models
+from utils.upload_names import resume_display_name
 from utils.pdf_parser import extract_text_from_pdf, ResumeLimitError
 from services.llm_service import extract_candidate_info, score_candidate, LLMUnavailableError
 
@@ -54,7 +55,7 @@ def upload_resume(
         raise HTTPException(status_code=503, detail='LLM service unavailable') from exc
 
     db_candidate = schema.Candidate(
-        filename=file.filename,
+        filename=resume_display_name(file.filename),
         skills=structured_data.get("skills", []),
         experience=structured_data.get("experience", []),
         education=structured_data.get("education", []),
