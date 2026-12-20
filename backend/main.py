@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from cors_config import allowed_origins
+from privacy import install_privacy_handlers
 from api.routes import router
 from database import engine
 from models import schema
@@ -17,6 +18,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+install_privacy_handlers(app)
 
 app.include_router(router, prefix="/api")
 
