@@ -8,8 +8,13 @@ class JobCreate(BaseModel):
 
     @field_validator("title", "description", mode="before")
     @classmethod
-    def strip_text(cls, value):
-        return value.strip() if isinstance(value, str) else value
+    def strip_text(cls, value, info):
+        if isinstance(value, str):
+            limit = 200 if info.field_name == "title" else 20000
+            if len(value) > limit:
+                raise ValueError(f"Field exceeds {limit} characters.")
+            return value.strip()
+        return value
 
 class JobResponse(JobCreate):
     id: int

@@ -114,3 +114,6 @@ Run `python -m http.server 8080` inside the frontend directory, then open `http:
 ### 2026-12-20
 - Return non-cacheable API responses and generic validation errors, preventing submitted job/resume fields from being echoed by validation. Added FastAPI privacy tests; these safeguards do not replace authentication.
 - Store only a sanitized, bounded upload display name, stripping client filesystem paths and control characters; use `resume.pdf` for missing or unusable names. Added filename regression tests.
+
+### 2026-12-22
+- Check raw title and description sizes before trimming, preventing whitespace padding from bypassing existing job field bounds.
