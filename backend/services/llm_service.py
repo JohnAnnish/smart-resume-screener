@@ -12,7 +12,7 @@ class LLMUnavailableError(RuntimeError):
 
 api_key = os.environ.get("OPENAI_API_KEY", "mock-key")
 try:
-    client = OpenAI(api_key=api_key)
+    client = OpenAI(api_key=api_key, timeout=30.0, max_retries=2)
 except Exception:
     client = None
 

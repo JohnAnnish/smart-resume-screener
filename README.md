@@ -117,3 +117,4 @@ Run `python -m http.server 8080` inside the frontend directory, then open `http:
 
 ### 2026-12-22
 - Check raw title and description sizes before trimming, preventing whitespace padding from bypassing existing job field bounds.
+- Set a 30-second per-request OpenAI timeout and at most two SDK retries, preventing excessive default waits on unresponsive providers.
