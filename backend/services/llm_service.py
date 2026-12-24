@@ -126,7 +126,8 @@ def score_candidate(resume_info: dict, job_description: str) -> dict:
         justification = result.get("justification")
         if (isinstance(score, bool) or not isinstance(score, (int, float))
                 or not math.isfinite(score) or not 1 <= score <= 10
-                or not isinstance(justification, str) or not justification.strip()):
+                or not isinstance(justification, str) or not justification.strip()
+                or len(justification) > 4000):
             raise ValueError("Invalid scoring response")
         return {"score": float(score), "justification": justification.strip()}
     except Exception as e:
