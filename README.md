@@ -123,3 +123,4 @@ Run `python -m http.server 8080` inside the frontend directory, then open `http:
 ### 2026-12-24
 - Label demo-mode upload responses explicitly and do not save synthetic demo candidates or scores to the database. Existing records remain unchanged.
 - Reject provider scoring justifications exceeding 4,000 characters rather than storing unbounded generated text.
+- Reject empty or oversized resumes in the frontend before upload, prevent concurrent duplicate submissions, and retain the selected file when the request fails.

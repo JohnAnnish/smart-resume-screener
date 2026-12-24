@@ -45,3 +45,17 @@ test("older match responses cannot overwrite the current job", async () => {
     assert.match(result.textContent, /Could not load matches/);
     assert.equal(result.innerHTML, "");
 });
+
+test("upload preflight rejects empty and oversized files", async () => {
+    const context = vm.createContext({
+        console: { error() {} }, alert() {},
+        document: { getElementById: () => ({
+            value: "", textContent: "", innerHTML: "", addEventListener() {}, appendChild() {}
+        }) },
+        fetch: async () => ({ ok: true, json: async () => [] })
+    });
+    vm.runInContext(fs.readFileSync(path.join(__dirname, "app.js"), "utf8"), context);
+    assert.match(vm.runInContext("resumeFileError({size: 0})", context), /nonempty/);
+    assert.match(vm.runInContext("resumeFileError({size: 10485761})", context), /10 MB/);
+    assert.equal(vm.runInContext("resumeFileError({size: 10485760})", context), null);
+});

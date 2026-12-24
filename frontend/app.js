@@ -8,6 +8,13 @@ const uploadStatus = document.getElementById("uploadStatus");
 const uploadBtn = document.getElementById("uploadBtn");
 const refreshMatches = document.getElementById("refreshMatches");
 let matchesRequestId = 0;
+const MAX_RESUME_BYTES = 10 * 1024 * 1024;
+
+function resumeFileError(file) {
+    if (!file || file.size === 0) return "Select a nonempty PDF resume.";
+    if (file.size > MAX_RESUME_BYTES) return "Resume exceeds the 10 MB limit.";
+    return null;
+}
 
 async function loadJobs() {
     try {
@@ -60,6 +67,7 @@ jobForm.addEventListener("submit", async (e) => {
 
 uploadForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (uploadBtn.disabled) return;
     const jobId = jobSelect.value;
     const fileInput = document.getElementById("resumeFile");
     
@@ -68,6 +76,11 @@ uploadForm.addEventListener("submit", async (e) => {
         return;
     }
 
+    const fileError = resumeFileError(fileInput.files[0]);
+    if (fileError) {
+        alert(fileError);
+        return;
+    }
     const formData = new FormData();
     formData.append("job_id", jobId);
     formData.append("file", fileInput.files[0]);
@@ -82,15 +95,16 @@ uploadForm.addEventListener("submit", async (e) => {
             body: formData
         });
         
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
         if (response.ok) {
             uploadStatus.textContent = result.demo_mode
                 ? "Demo only: example score " + result.score + "/10. No candidate was saved."
                 : "Success! Score: " + result.score + "/10";
             uploadStatus.classList.add("text-green-600");
+            fileInput.value = "";
             if (!result.demo_mode && jobSelect.value === jobId) loadMatches(jobId);
         } else {
-            uploadStatus.textContent = "Error: " + result.detail;
+            uploadStatus.textContent = "Error: " + (typeof result.detail === "string" ? result.detail : "Upload failed. Please try again.");
             uploadStatus.classList.add("text-red-600");
         }
     } catch (e) {
@@ -98,7 +112,6 @@ uploadForm.addEventListener("submit", async (e) => {
         uploadStatus.classList.add("text-red-600");
     } finally {
         uploadBtn.disabled = false;
-        fileInput.value = "";
     }
 });
 
