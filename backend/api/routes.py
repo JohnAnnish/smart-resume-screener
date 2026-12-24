@@ -5,7 +5,7 @@ from database import get_db
 from models import schema, pydantic_models
 from utils.upload_names import resume_display_name
 from utils.pdf_parser import extract_text_from_pdf, ResumeLimitError
-from services.llm_service import extract_candidate_info, score_candidate, LLMUnavailableError
+from services.llm_service import extract_candidate_info, score_candidate, LLMUnavailableError, is_mocked
 
 router = APIRouter()
 MAX_RESUME_BYTES = 10 * 1024 * 1024
@@ -54,6 +54,11 @@ def upload_resume(
     except LLMUnavailableError as exc:
         raise HTTPException(status_code=503, detail='LLM service unavailable') from exc
 
+    if is_mocked():
+        # Demo output is synthetic; never insert it into the candidate ranking.
+        return {"message": "Demo only; no candidate stored", "candidate_id": None,
+                "score": match_result["score"], "demo_mode": True}
+
     db_candidate = schema.Candidate(
         filename=resume_display_name(file.filename),
         skills=structured_data.get("skills", []),
@@ -76,7 +81,8 @@ def upload_resume(
     return {
         "message": "Resume processed successfully",
         "candidate_id": db_candidate.id,
-        "score": db_match.score
+        "score": db_match.score,
+        "demo_mode": False
     }
 
 @router.get("/matches/{job_id}", response_model=list[pydantic_models.MatchResponse])

@@ -47,7 +47,7 @@ Resume Info:
 
 ### Prerequisites
 - Python 3.9+
-- An OpenAI API Key (Optional but recommended for full functionality. A mock response fallback is included if no key is provided).
+- An OpenAI API Key (Optional but recommended for full functionality. If no key is provided, a clearly labeled demo returns an example score without saving a candidate).
 
 ### 1. Clone & Setup Backend
 ```bash
@@ -119,3 +119,6 @@ Run `python -m http.server 8080` inside the frontend directory, then open `http:
 - Check raw title and description sizes before trimming, preventing whitespace padding from bypassing existing job field bounds.
 - Set a 30-second per-request OpenAI timeout and at most two SDK retries, preventing excessive default waits on unresponsive providers.
 - Bound model-produced skill and record counts and text lengths, trim duplicate skills, and retain only documented job-related experience and education fields before scoring.
+
+### 2026-12-24
+- Label demo-mode upload responses explicitly and do not save synthetic demo candidates or scores to the database. Existing records remain unchanged.

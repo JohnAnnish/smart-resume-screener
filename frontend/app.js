@@ -84,9 +84,11 @@ uploadForm.addEventListener("submit", async (e) => {
         
         const result = await response.json();
         if (response.ok) {
-            uploadStatus.textContent = "Success! Score: " + result.score + "/10";
+            uploadStatus.textContent = result.demo_mode
+                ? "Demo only: example score " + result.score + "/10. No candidate was saved."
+                : "Success! Score: " + result.score + "/10";
             uploadStatus.classList.add("text-green-600");
-            if (jobSelect.value === jobId) loadMatches(jobId);
+            if (!result.demo_mode && jobSelect.value === jobId) loadMatches(jobId);
         } else {
             uploadStatus.textContent = "Error: " + result.detail;
             uploadStatus.classList.add("text-red-600");
