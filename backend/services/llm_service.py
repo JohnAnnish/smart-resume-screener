@@ -17,8 +17,8 @@ except Exception:
     client = None
 
 def is_mocked():
-    key = os.environ.get("OPENAI_API_KEY")
-    return not key or key == "your_openai_api_key_here" or key == "mock-key"
+    key = os.environ.get("OPENAI_API_KEY", "").strip().casefold()
+    return key in {"", "your_openai_api_key_here", "mock-key"}
 
 def normalize_candidate_info(result: dict) -> dict:
     """Bound extraction output and retain only expected job-related fields."""

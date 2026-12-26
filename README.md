@@ -124,3 +124,6 @@ Run `python -m http.server 8080` inside the frontend directory, then open `http:
 - Label demo-mode upload responses explicitly and do not save synthetic demo candidates or scores to the database. Existing records remain unchanged.
 - Reject provider scoring justifications exceeding 4,000 characters rather than storing unbounded generated text.
 - Reject empty or oversized resumes in the frontend before upload, prevent concurrent duplicate submissions, and retain the selected file when the request fails.
+
+### 2026-12-26
+- Normalize the configured OpenAI key before demo-mode detection, so whitespace-only and case/space-varied placeholder values consistently select the documented demo path rather than attempting a provider call. Added isolated environment regression tests (`cd backend && python -m unittest test_mock_credential_detection -v`).
